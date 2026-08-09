@@ -1,0 +1,25 @@
+{
+  "n_samples": 309,
+  "n_tumour": 306,
+  "n_normal": 3,
+  "stage_counts": {
+    "I": 163,
+    "II": 71,
+    "III": 46,
+    "IV": 22,
+    "NaN": 7
+  },
+  "n_de_rows": 18819,
+  "n_de_fdr_005": 1894,
+  "stage_nominal": 9,
+  "stage_fdr": 0,
+  "age_nominal": 8,
+  "age_fdr": 0,
+  "gdsc_tests": 368,
+  "gdsc_fdr": 122,
+  "gdsc_robust": 12,
+  "coloc_records": 2818,
+  "cervical_cin_high_h4": 0,
+  "hpv_proxy_high_h4": 16,
+  "gdsc_scope": "restricted archived table; exploratory only"
+}

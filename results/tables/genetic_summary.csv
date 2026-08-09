@@ -1,0 +1,9 @@
+gene,n_coloc_records,n_high_h4,n_cervical_cin_high_h4,n_hpv_proxy_high_h4,max_h4,causal_support_interpretation
+S100A9,66,64,0,0,0.9312134436016966,no disease-matched causal support
+S100A8,159,154,0,0,0.997339095064547,no disease-matched causal support
+CDKN2A,112,84,0,0,0.9989786090143876,no disease-matched causal support
+PITX1,310,300,0,0,0.9997161001217362,no disease-matched causal support
+KRT5,424,362,0,7,1.0,no disease-matched causal support
+KRT6A,162,118,0,9,0.995095446798666,no disease-matched causal support
+SERPINB5,6,4,0,0,0.986394575490543,no disease-matched causal support
+CDC20,1579,928,0,0,0.9924711663236044,no disease-matched causal support

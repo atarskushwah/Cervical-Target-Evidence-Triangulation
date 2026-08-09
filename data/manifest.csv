@@ -1,0 +1,9 @@
+file,sha256,provenance,status,primary_use,limitation
+age_stratified_expression.csv,89e13ca621b6858cb1853bb00284fd7dc8aad9b75316b714d35423609b5fd41c,uploaded RV2.0 archive,processed summary,supplementary multiplicity audit,underlying sample-level test not regenerated
+clinical_metadata.csv,8844f345c9f1159e7420cb1c4f1a4186099c008bcc18cd9d38957f510ee79b24,uploaded RV2.0 archive,processed metadata,cohort accounting,not independently linked to a raw GDC manifest
+depmap_crispr_cervical.csv,15755b9820f479c16ba4bc1263d5e58b15ba5e3aaf883231b440de5b312c72e0,uploaded RV2.0 archive,record-level derivative,primary dependency analysis,DepMap release/date missing from archive
+depmap_crispr_pancancer_summary.csv,c89fd77b0afeaf0db00a933fee339bf248ece791fd5ebd1188f292a3145146f5,uploaded RV2.0 archive,gene-level summary,primary selectivity context,full model-level matrix absent
+differential_expression_full.csv.gz,dc5346924cdddd238a1f7b9315ae51f97062f7f72a9183689817cd40fa51d78d,uploaded RV2.0 archive,compressed processed summary,exploratory candidate context,raw counts and retrieval lineage absent
+gdsc_summary.csv,f08437efaddcf88645e21a0edd388924a69e3ffb6a031bbb777ac4bfa85042c5,uploaded RV2.0 archive,gene-level derived summary,exploratory supplement,record-level GDSC table must be reacquired under provider terms
+genetic_summary.csv,114799326eaa2d7360a117ce5fff9e240e50b376dfbf13721ee6c7a3faed856e,uploaded RV2.0 archive,gene-level derived summary,phenotype-specific evidence audit,record-level Open Targets table must be reacquired from provider
+stage_expression.csv,4c46845a9f713a082261c0646db5c5a9cd22b8de7a6fa497f77806c8f6b89314,uploaded RV2.0 archive,processed summary,supplementary multiplicity audit,underlying sample-level test not regenerated

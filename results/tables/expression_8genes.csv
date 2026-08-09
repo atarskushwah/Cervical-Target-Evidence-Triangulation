@@ -1,0 +1,9 @@
+ensembl_id,gene,gene_name,mean_tumour,mean_normal,log2fc,t_stat,p_value,fdr,direction,source_status
+ENSG00000069011,PITX1,paired like homeodomain 1,7.22804,0.6676216,6.5604186,15.759438211940726,0.0026866825020685,0.0324522965381439,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000117399,CDC20,cell division cycle 20,7.4575644,1.8046736,5.6528907,8.836031411929119,0.0122908798944712,0.085263330988785,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000143546,S100A8,S100 calcium binding protein A8,10.476839,4.397901,6.078938,4.389615483031102,0.0445155889150582,0.1628007205506716,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000147889,CDKN2A,cyclin dependent kinase inhibitor 2A,6.8299694,0.99309415,5.8368754,16.816908605706544,0.0023525068227885,0.0297261361536907,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000163220,S100A9,S100 calcium binding protein A9,12.184048,6.109959,6.0740886,4.430725983774647,0.0447145494281748,0.163109731670638,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000186081,KRT5,keratin 5,10.812776,4.1639357,6.64884,5.929193827180413,0.023060447229692,0.1175764173436938,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000205420,KRT6A,keratin 6A,10.003794,3.6700733,6.33372,6.384341154321914,0.0187304633802787,0.1062256998457131,up,processed summary; upstream sample-level matrix unavailable
+ENSG00000206075,SERPINB5,serpin family B member 5,6.968512,1.2401577,5.7283545,11.299987109376298,0.0044763308861765,0.046413262229728,up,processed summary; upstream sample-level matrix unavailable
