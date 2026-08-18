@@ -18,4 +18,13 @@ clin = pd.read_csv(T / "clinical_multiplicity_summary.csv").set_index("analysis"
 assert int(clin.loc["stage", "n_fdr_lt_0_05"]) == 0
 assert int(clin.loc["age", "n_fdr_lt_0_05"]) == 0
 
+cohort = pd.read_csv(T / "cohort_audit.csv").set_index("metric")
+assert int(cohort.loc["stage_known_tumours", "value"]) == 299
+assert int(cohort.loc["stage_missing_tumours", "value"]) == 7
+assert int(cohort.loc["stage_labelled_normals_excluded", "value"]) == 3
+assert int(cohort.loc["stage_I_tumours", "value"]) == 162
+assert int(cohort.loc["stage_II_tumours", "value"]) == 69
+assert int(cohort.loc["stage_III_tumours", "value"]) == 46
+assert int(cohort.loc["stage_IV_tumours", "value"]) == 22
+
 print("All numerical regression tests passed.")

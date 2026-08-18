@@ -1,0 +1,16 @@
+{
+  "all_records": 309,
+  "n_tumour": 306,
+  "n_normal": 3,
+  "n_stage_known_tumour": 299,
+  "n_stage_missing_tumour": 7,
+  "n_stage_labelled_normal_excluded": 3,
+  "stage_counts_tumour_only": {"I": 162, "II": 69, "III": 46, "IV": 22},
+  "histology_counts_tumour": {"Squamous cell carcinoma": 258, "Adenocarcinoma": 48, "Other": 0},
+  "n_stage_tests": 25,
+  "n_nominal_p_lt_0_05": 9,
+  "n_fdr_lt_0_05": 0,
+  "minimum_fdr": 0.07822975096608249,
+  "scientific_boundary": "exploratory stage-associated transcriptional-state analysis; not a prognostic model",
+  "vector_font_request": "Times New Roman"
+}

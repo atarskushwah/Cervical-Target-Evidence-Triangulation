@@ -1,0 +1,11 @@
+metric,value
+all_records,309
+tumours,306
+normals,3
+stage_known_tumours,299
+stage_missing_tumours,7
+stage_labelled_normals_excluded,3
+stage_I_tumours,162
+stage_II_tumours,69
+stage_III_tumours,46
+stage_IV_tumours,22

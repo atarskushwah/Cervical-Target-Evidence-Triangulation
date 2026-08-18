@@ -1,0 +1,3 @@
+file,repo_path,sha256,role,limitation
+clinical_metadata.csv,data/archived/clinical_metadata.csv,8844f345c9f1159e7420cb1c4f1a4186099c008bcc18cd9d38957f510ee79b24,clinical cohort audit,"Archived processed metadata; stage labels also occur on three solid-tissue normal records"
+stage_expression.csv,data/archived/stage_expression.csv,4c46845a9f713a082261c0646db5c5a9cd22b8de7a6fa497f77806c8f6b89314,25-gene stage-expression audit,"Stage-level means and Spearman tests only; no patient-level expression or survival outcomes"

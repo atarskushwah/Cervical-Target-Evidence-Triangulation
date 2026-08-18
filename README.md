@@ -1,6 +1,6 @@
 # Cervical-cancer target-evidence reanalysis
 
-This repository is a code-and-data reproducibility deposit for the RV2.0 cervical-cancer candidate reanalysis. It evaluates eight **legacy candidates prespecified for re-evaluation** and keeps transcriptomic association, phenotype-matched human genetics, CRISPR dependency/selectivity and exploratory pharmacogenomic evidence separate.
+This repository contains the auditable reconstruction of the RV2.0 cervical-cancer candidate analysis. It evaluates eight **legacy candidates prespecified for re-evaluation** and keeps transcriptomic association, phenotype-matched human genetics, CRISPR dependency/selectivity and exploratory pharmacogenomic evidence separate.
 
 ## Scientific boundary
 
@@ -21,7 +21,9 @@ data/archived/       retained source/processed tables used by the audit
 data/manifest.csv    provenance, limitations and SHA-256 checksums
 analysis/            deterministic analysis and figure code
 results/tables/      generated numerical outputs
-results/figures/     generated analysis figures
+results/figures/     generated publication figures
+manuscript/          journal manuscript and submission documents
+supplement/          evidence workbook and audit report
 tests/               numerical and claim-regression checks
 ```
 
@@ -43,8 +45,19 @@ The analysis exits if an input checksum differs from `data/manifest.csv`. Genera
 
 ## Data-use note
 
-Only the processed derivatives consumed by the executable analysis are deposited. Complete third-party TCGA/GDC, DepMap, GDSC, GTEx, Open Targets, LINCS and CELLxGENE datasets are not redistributed. Users must obtain source datasets under the providers' current terms. No controlled-access data, manuscript, submission documents, author emails or QA-render files are included.
+Only small retained public-data derivatives are packaged. Users must comply with the original TCGA/GDC, DepMap, GDSC, GTEx, Open Targets, LINCS and CELLxGENE terms. No controlled-access data are included.
 
 ## Citation
 
 Repository DOI and final citation: **to be added after Zenodo release**.
+
+## Stage-associated transcriptional-state companion analysis
+
+A separate audited module is available in `stage_analysis/` for the focused stage-expression mini-article. It reuses only the archived `clinical_metadata.csv` and `stage_expression.csv` inputs, corrects the tumour-only stage denominator to 299, recalculates FDR across the 25 retained stage tests, and generates the manuscript stage figures and tables. This module is explicitly **not** a prognostic model because patient-level survival-linked expression is absent from the archived package.
+
+Reproduce it with:
+
+```bash
+python stage_analysis/analysis/run_stage_analysis.py
+python stage_analysis/tests/test_stage_analysis.py
+```

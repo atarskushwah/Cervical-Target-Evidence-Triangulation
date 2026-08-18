@@ -12,3 +12,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python analysis/run_analysis.py
       - run: python tests/test_results.py
+      - run: python stage_analysis/analysis/run_stage_analysis.py
+      - run: python stage_analysis/tests/test_stage_analysis.py
