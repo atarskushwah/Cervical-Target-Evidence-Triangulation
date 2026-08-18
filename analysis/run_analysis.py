@@ -1,7 +1,6 @@
 from pathlib import Path
 import json
 import hashlib
-import io
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -31,7 +30,7 @@ def bh(p):
 
 # Cohort and expression summary (processed output; upstream matrix unavailable)
 meta=pd.read_csv(SRC/'clinical_metadata.csv')
-de=pd.read_csv(SRC/'differential_expression_full.csv.gz')
+de=pd.read_csv(SRC/'differential_expression_full.csv')
 de8=de[de.gene.isin(GENES)].copy()
 de8['source_status']='processed summary; upstream sample-level matrix unavailable'
 
@@ -57,45 +56,34 @@ dep=pd.DataFrame(dep)
 
 # Pharmacogenomics: exploratory correction only within the archived restricted
 # table (8 genes x 46 selected drugs). This is not correction across GDSC.
-gdsc_path=SRC/'gdsc_correlations_priority_drugs.csv'
-if gdsc_path.exists():
-    gdsc=pd.read_csv(gdsc_path)
-    gdsc['fdr_bh_restricted_368']=bh(gdsc.p)
-    gdsc['passes_fdr_0_05']=gdsc.fdr_bh_restricted_368<.05
-    gdsc['effect_ge_0_2']=gdsc.rho.abs()>=.2
-    gdsc['robust_signal']=gdsc.passes_fdr_0_05 & gdsc.effect_ge_0_2
-    gdsc_sum=gdsc.groupby('gene').agg(n_tests=('p','size'),n_fdr=('passes_fdr_0_05','sum'),
-                                       n_robust=('robust_signal','sum'),max_abs_rho=('rho',lambda s:s.abs().max()),
-                                       min_fdr=('fdr_bh_restricted_368','min')).reset_index()
-else:
-    gdsc=None
-    gdsc_sum=pd.read_csv(SRC/'gdsc_summary.csv')
+gdsc=pd.read_csv(SRC/'gdsc_correlations_priority_drugs.csv')
+gdsc['fdr_bh_restricted_368']=bh(gdsc.p)
+gdsc['passes_fdr_0_05']=gdsc.fdr_bh_restricted_368<.05
+gdsc['effect_ge_0_2']=gdsc.rho.abs()>=.2
+gdsc['robust_signal']=gdsc.passes_fdr_0_05 & gdsc.effect_ge_0_2
+gdsc_sum=gdsc.groupby('gene').agg(n_tests=('p','size'),n_fdr=('passes_fdr_0_05','sum'),
+                                   n_robust=('robust_signal','sum'),max_abs_rho=('rho',lambda s:s.abs().max()),
+                                   min_fdr=('fdr_bh_restricted_368','min')).reset_index()
 
 # Human-genetic records: proximal phenotype is restricted a priori
-ot_parts=sorted(SRC.glob('ot_colocalization.csv.gz.part-*'))
-if ot_parts:
-    ot_bytes=b''.join(path.read_bytes() for path in ot_parts)
-    col=pd.read_csv(io.BytesIO(ot_bytes),compression='gzip')
-    trait=col.right_trait.fillna('').str.lower()
-    col['phenotype_class']=np.select([
-        trait.str.contains('cervical cancer|cervix cancer|cervical intraepithelial|cin\\b',regex=True),
-        trait.str.contains('viral warts|papilloma|hpv',regex=True),
-        trait.str.contains('cancer|carcinoma|leukemia|leukaemia|neoplasm',regex=True),
-        trait.str.contains('monocyte|neutrophil|lymphocyte|white blood|immune',regex=True)],
-        ['cervical/CIN','HPV/wart proxy','other cancer','immune/hematologic'],default='other')
-    col['high_h4']=col.coloc_h4>=.8
-    gen=[]
-    for g in GENES:
-        z=col[col.querySymbol==g]
-        gen.append({'gene':g,'n_coloc_records':len(z),'n_high_h4':int(z.high_h4.sum()),
-                    'n_cervical_cin_high_h4':int(((z.phenotype_class=='cervical/CIN')&z.high_h4).sum()),
-                    'n_hpv_proxy_high_h4':int(((z.phenotype_class=='HPV/wart proxy')&z.high_h4).sum()),
-                    'max_h4':z.coloc_h4.max() if len(z) else np.nan,
-                    'causal_support_interpretation':'no disease-matched causal support'})
-    gen=pd.DataFrame(gen)
-else:
-    col=None
-    gen=pd.read_csv(SRC/'genetic_summary.csv')
+col=pd.read_csv(SRC/'ot_colocalization.csv')
+trait=col.right_trait.fillna('').str.lower()
+col['phenotype_class']=np.select([
+    trait.str.contains('cervical cancer|cervix cancer|cervical intraepithelial|cin\\b',regex=True),
+    trait.str.contains('viral warts|papilloma|hpv',regex=True),
+    trait.str.contains('cancer|carcinoma|leukemia|leukaemia|neoplasm',regex=True),
+    trait.str.contains('monocyte|neutrophil|lymphocyte|white blood|immune',regex=True)],
+    ['cervical/CIN','HPV/wart proxy','other cancer','immune/hematologic'],default='other')
+col['high_h4']=col.coloc_h4>=.8
+gen=[]
+for g in GENES:
+    z=col[col.querySymbol==g]
+    gen.append({'gene':g,'n_coloc_records':len(z),'n_high_h4':int(z.high_h4.sum()),
+                'n_cervical_cin_high_h4':int(((z.phenotype_class=='cervical/CIN')&z.high_h4).sum()),
+                'n_hpv_proxy_high_h4':int(((z.phenotype_class=='HPV/wart proxy')&z.high_h4).sum()),
+                'max_h4':z.coloc_h4.max() if len(z) else np.nan,
+                'causal_support_interpretation':'no disease-matched causal support'})
+gen=pd.DataFrame(gen)
 
 # Integrated locked matrix: descriptive domains, no composite score
 matrix=(de8[['gene','log2fc','fdr','direction']].merge(gen,on='gene',how='right')
@@ -114,27 +102,43 @@ matrix['overall_interpretation']=matrix.gene.map({
  'SERPINB5':'exploratory pan-cancer expression-response signal; direct dependency not demonstrated'})
 
 for name,df in [('expression_8genes',de8),('stage_corrected',stage),('age_corrected',age),
-                ('dependency_summary',dep),('gdsc_summary',gdsc_sum),
-                ('genetic_summary',gen),('integrated_evidence_matrix',matrix)]:
+                ('dependency_summary',dep),('gdsc_all_corrected',gdsc),('gdsc_summary',gdsc_sum),
+                ('colocalization_classified',col),('genetic_summary',gen),('integrated_evidence_matrix',matrix)]:
     df.to_csv(TABLES/f'{name}.csv',index=False)
-if gdsc is not None:
-    gdsc.to_csv(TABLES/'gdsc_all_corrected.csv',index=False)
-if col is not None:
-    col.to_csv(TABLES/'colocalization_classified.csv.gz',index=False)
 
 clinical_summary=pd.DataFrame([
  {'analysis':'stage','n_tests':len(stage),'n_nominal_p_lt_0_05':int((stage.spearman_p<.05).sum()),'n_fdr_lt_0_05':int((stage.fdr_bh_25<.05).sum()),'minimum_fdr':stage.fdr_bh_25.min()},
  {'analysis':'age','n_tests':len(age),'n_nominal_p_lt_0_05':int((age.anova_p<.05).sum()),'n_fdr_lt_0_05':int((age.fdr_bh_25<.05).sum()),'minimum_fdr':age.fdr_bh_25.min()}])
 clinical_summary.to_csv(TABLES/'clinical_multiplicity_summary.csv',index=False)
 
+tumour_meta=meta[meta.sample_type=='tumour'].copy()
+stage_known_tumour=tumour_meta[tumour_meta.stage.isin(['I','II','III','IV'])].copy()
+stage_labelled_normal=meta[(meta.sample_type=='normal') & meta.stage.isin(['I','II','III','IV'])].copy()
+cohort_audit=pd.DataFrame([
+ {'metric':'all_records','value':len(meta)},
+ {'metric':'tumours','value':len(tumour_meta)},
+ {'metric':'normals','value':int((meta.sample_type=='normal').sum())},
+ {'metric':'stage_known_tumours','value':len(stage_known_tumour)},
+ {'metric':'stage_missing_tumours','value':int(tumour_meta.stage.isna().sum())},
+ {'metric':'stage_labelled_normals_excluded','value':len(stage_labelled_normal)},
+ {'metric':'stage_I_tumours','value':int((stage_known_tumour.stage=='I').sum())},
+ {'metric':'stage_II_tumours','value':int((stage_known_tumour.stage=='II').sum())},
+ {'metric':'stage_III_tumours','value':int((stage_known_tumour.stage=='III').sum())},
+ {'metric':'stage_IV_tumours','value':int((stage_known_tumour.stage=='IV').sum())}])
+cohort_audit.to_csv(TABLES/'cohort_audit.csv',index=False)
+
 summary={'n_samples':len(meta),'n_tumour':int((meta.sample_type=='tumour').sum()),
-         'n_normal':int((meta.sample_type=='normal').sum()),'stage_counts':meta.stage.value_counts(dropna=False).to_dict(),
+         'n_normal':int((meta.sample_type=='normal').sum()),
+         'stage_counts_all_records':meta.stage.value_counts(dropna=False).to_dict(),
+         'stage_counts_tumour_only':stage_known_tumour.stage.value_counts().reindex(['I','II','III','IV'],fill_value=0).astype(int).to_dict(),
+         'stage_known_tumours':len(stage_known_tumour),'stage_missing_tumours':int(tumour_meta.stage.isna().sum()),
+         'stage_labelled_normals_excluded':len(stage_labelled_normal),
          'n_de_rows':len(de),'n_de_fdr_005':int((de.fdr<.05).sum()),
          'stage_nominal':int((stage.spearman_p<.05).sum()),'stage_fdr':int((stage.fdr_bh_25<.05).sum()),
          'age_nominal':int((age.anova_p<.05).sum()),'age_fdr':int((age.fdr_bh_25<.05).sum()),
-         'gdsc_tests':int(gdsc_sum.n_tests.sum()),'gdsc_fdr':int(gdsc_sum.n_fdr.sum()),'gdsc_robust':int(gdsc_sum.n_robust.sum()),
-         'coloc_records':int(gen.n_coloc_records.sum()),'cervical_cin_high_h4':int(gen.n_cervical_cin_high_h4.sum()),
-         'hpv_proxy_high_h4':int(gen.n_hpv_proxy_high_h4.sum()),
+         'gdsc_tests':len(gdsc),'gdsc_fdr':int(gdsc.passes_fdr_0_05.sum()),'gdsc_robust':int(gdsc.robust_signal.sum()),
+         'coloc_records':len(col),'cervical_cin_high_h4':int(((col.phenotype_class=='cervical/CIN')&col.high_h4).sum()),
+         'hpv_proxy_high_h4':int(((col.phenotype_class=='HPV/wart proxy')&col.high_h4).sum()),
          'gdsc_scope':'restricted archived table; exploratory only'}
 (TABLES/'analysis_summary.json').write_text(json.dumps(summary,indent=2,default=str))
 
